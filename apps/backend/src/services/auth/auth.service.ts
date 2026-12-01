@@ -87,16 +87,19 @@ export class AuthService {
           );
         } catch (err) {
           if (claimedInvite) {
-            await this._registrationInvitesService.releaseInvite(claimedInvite);
+            // never hide the sign-up error behind a failed release
+            await this._registrationInvitesService
+              .releaseInvite(claimedInvite)
+              .catch(() => {});
           }
           throw err;
         }
 
+        // the account exists at this point, so a failure here is only logged
         if (claimedInvite) {
-          await this._registrationInvitesService.setInviteUser(
-            claimedInvite,
-            create.users[0].user.id
-          );
+          this._registrationInvitesService
+            .setInviteUser(claimedInvite, create.users[0].user.id)
+            .catch((err) => console.log('Could not record invite user', err));
         }
 
         this._attributionService

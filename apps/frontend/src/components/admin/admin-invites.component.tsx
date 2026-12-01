@@ -82,12 +82,12 @@ export const AdminInvitesComponent: FC = () => {
     } finally {
       setSaving(false);
     }
-  }, [note, days, frontEndUrl]);
+  }, [note, days, frontEndUrl, fetch, toaster, mutate]);
 
   const copyLink = useCallback(() => {
     copy(newLink);
     toaster.show('Invite link copied', 'success');
-  }, [newLink]);
+  }, [newLink, toaster]);
 
   // Revokes an unused invite after a confirmation
   const revokeInvite = useCallback(
@@ -109,7 +109,7 @@ export const AdminInvitesComponent: FC = () => {
       );
       await mutate();
     },
-    []
+    [fetch, toaster, mutate]
   );
 
   if (!user?.isSuperAdmin) {
@@ -125,8 +125,9 @@ export const AdminInvitesComponent: FC = () => {
       <div className="flex flex-col gap-[4px]">
         <h1 className="text-[20px] font-[700]">Invites</h1>
         <p className="text-[14px] text-textItemBlur">
-          Each link can be used once. The person who opens it creates their own
-          account and workspace, separate from everyone else.
+          Each link can be used once, with email and password, while sign-up
+          is closed (DISABLE_REGISTRATION=true). The person who opens it creates
+          their own account and workspace, separate from everyone else.
         </p>
       </div>
 

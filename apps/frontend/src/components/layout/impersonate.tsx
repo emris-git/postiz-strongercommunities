@@ -1089,7 +1089,7 @@ const ViewInvites = () => {
   }, []);
   return (
     <div
-      className="px-[10px] rounded-[4px] bg-[#374910] text-white cursor-pointer whitespace-nowrap"
+      className="px-[10px] rounded-[4px] bg-teal-700 text-white cursor-pointer whitespace-nowrap"
       onClick={handleClick}
     >
       {t('view_invites', 'Invites')}
