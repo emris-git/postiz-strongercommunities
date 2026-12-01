@@ -37,13 +37,11 @@ h6 {
   font-family: var(--font-heading), sans-serif;
 }
 
-// Primary actions are pills that lift a little on hover, and are at least
-// 44px tall so they are easy to hit on a phone.
+// Primary actions are pills that lift a little on hover.
 button.bg-forth,
 button.bg-btnPrimary,
 a.bg-btnPrimary {
   border-radius: var(--radius-pill) !important;
-  min-height: 44px;
   transition:
     transform 0.15s ease,
     box-shadow 0.15s ease;
@@ -53,6 +51,13 @@ button.bg-btnPrimary:hover:not(:disabled),
 a.bg-btnPrimary:hover {
   transform: translateY(-1px);
   box-shadow: 0 6px 16px -6px rgba(79, 16, 66, 0.45);
+}
+
+// On touch screens the shared Button (bg-forth, 40px) grows to a 44px target.
+@media (pointer: coarse) {
+  button.bg-forth {
+    min-height: 44px;
+  }
 }
 
 // People who ask their system for less motion get none.

@@ -140,7 +140,7 @@ module.exports = {
       },
       fontFamily: {
         sans: ['Helvetica Neue'],
-        // CSS variables set by src/fonts/brand.fonts.ts
+        // CSS variables set by src/fonts/montserrat and src/fonts/work-sans
         heading: ['var(--font-heading)', 'Montserrat', 'sans-serif'],
         body: ['var(--font-body)', 'Work Sans', 'sans-serif'],
       },

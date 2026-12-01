@@ -177,8 +177,8 @@ const NotificationComponent = () => {
           viewBox="0 0 24 24"
           fill="none"
           className={clsx(
-            'hover:text-newTextColor',
-            show && 'text-newTextColor'
+            'hover:text-headerText',
+            show && 'text-headerText'
           )}
         >
           <path
