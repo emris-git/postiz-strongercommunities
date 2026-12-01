@@ -1,3 +1,95 @@
+<!-- Stronger Communities fork section. Everything below the line after it is the upstream Postiz README. -->
+
+# Stronger Communities fork
+
+This repository is **Stronger Communities Studio**, a fork of [Postiz](https://github.com/gitroomhq/postiz-app) (AGPL-3.0) run for the New Media Centre (NMC), part of the [Stronger Communities Network](https://strongercommunities.com.au), a Tomorrow Movement network.
+
+It is a free cross-posting tool for the network's creators, most of whom post from their phones: upload a short vertical video or a photo, write one caption (editable per platform), pick connected accounts, and post now or on a schedule. Target platforms: Instagram (creator/business), Facebook Pages, TikTok, YouTube and Bluesky. Each creator gets their own workspace through a one-time invite link; nobody can see another creator's channels or posts.
+
+What differs from upstream, and where:
+
+| Change | Where |
+| --- | --- |
+| Deploy config for Railway (backend, orchestrator, Temporal) and Vercel (frontend) | `deploy/`, `apps/frontend/vercel.json` |
+| Stronger Communities theme, light by default, WCAG 2.2 AA | `apps/frontend/src/app/colors.scss`, `global.scss`, `tailwind.config.cjs`, `src/fonts/` |
+| Product name, source link, default theme in one place | `libraries/helpers/src/branding/branding.ts` |
+| "Built on Postiz" credit and source link (AGPL-3.0 §13) | `apps/frontend/src/components/layout/built.on.postiz.tsx` |
+| Invite-only sign-up, one organisation per creator | `RegistrationInvite` in `schema.prisma`, `libraries/nestjs-libraries/src/database/prisma/registration-invites/`, `/admin/invites` |
+| Platforms trimmed, billing and AI off, through environment variables | `deploy/railway.env.example` |
+
+### Folder layout
+
+- `apps/frontend` – Next.js web app (Vercel).
+- `apps/backend` – NestJS API (Railway service `backend`).
+- `apps/orchestrator` – Temporal worker that publishes posts in the background (Railway service `orchestrator`).
+- `libraries/` – code shared by the apps: database (Prisma), social platform providers, helpers, React components.
+- `deploy/` – Railway and Vercel configuration, every environment variable with comments, and the step-by-step deploy guide.
+
+### Run it locally
+
+Needs Node 22.23.4, pnpm 10.6.1 and Docker.
+
+1. Start Postgres, Redis and Temporal: `docker compose -f docker-compose.dev.yaml up -d`
+2. `cp .env.example .env`, then set at least:
+   - `DATABASE_URL="postgresql://postiz-local:postiz-local-pwd@localhost:5432/postiz-db-local"`
+   - `REDIS_URL="redis://localhost:6379"`, `TEMPORAL_ADDRESS="localhost:7233"`
+   - `JWT_SECRET` (any long random string), `STORAGE_PROVIDER="local"`, `UPLOAD_DIRECTORY` (a folder on your machine)
+   - `NOT_SECURED=true` (cookies over plain http on localhost)
+3. `pnpm install` (also generates the Prisma client), then `pnpm run prisma-db-push`.
+4. `pnpm run dev` starts the frontend on http://localhost:4200, the backend on :3000 and the orchestrator.
+5. Sign up: the first account can always register. Make it a super admin to manage invites:
+   `UPDATE "User" SET "isSuperAdmin" = true WHERE email = 'you@example.com';`
+
+To try the closed sign-up locally, set `DISABLE_REGISTRATION=true`, restart, and create an invite at http://localhost:4200/admin/invites.
+
+### Deploy (Railway + Vercel + Cloudflare R2)
+
+Full steps, variables and troubleshooting: [`deploy/README.md`](deploy/README.md). In short:
+
+1. **Cloudflare R2**: bucket `strongercommunities-media`, public r2.dev URL, CORS allowing `PUT`/`GET` from `https://app.strongercommunities.studio` and exposing `ETag`, an Object Read & Write API token.
+2. **Railway**: Postgres, Redis and three services from this repository (`backend`, `orchestrator`, `temporal`), each pointed at its file in `deploy/railway/`. Variables from `deploy/railway.env.example`. The backend pushes the Prisma schema before every deploy.
+3. **Vercel**: project with root directory `apps/frontend`, Node 22.x, variables from `deploy/vercel.env.example`.
+4. **DNS**: `app.strongercommunities.studio` on Vercel and `api.strongercommunities.studio` on Railway. They must share the parent domain because the login cookie is set on it.
+
+The target running cost is under $50/month; Railway is usage-based, so check its Usage page after launch.
+
+### Add or remove a platform
+
+Platforms are hidden from the "Add channel" screen with `HIDDEN_PROVIDERS` on the backend (Railway shared variables), a comma-separated list of provider identifiers. The identifiers are in `libraries/nestjs-libraries/src/integrations/social/*.provider.ts`.
+
+- **Add a platform**: remove its identifier from `HIDDEN_PROVIDERS`, add the platform's app keys listed in `.env.example` (for example `LINKEDIN_CLIENT_ID`/`LINKEDIN_CLIENT_SECRET`), register the callback URL `https://app.strongercommunities.studio/integrations/social/<identifier>` with the platform, and redeploy `backend` and `orchestrator`.
+- **Remove a platform**: add its identifier to `HIDDEN_PROVIDERS` and redeploy. Channels already connected keep working until they are disconnected in the app.
+
+Bluesky needs no app keys: each creator connects with their handle and an app password.
+
+### Sync with upstream Postiz
+
+```bash
+git remote add upstream https://github.com/gitroomhq/postiz-app
+```
+
+```bash
+git fetch upstream
+```
+
+```bash
+git merge upstream/main
+```
+
+Fork-specific code is kept in its own files where possible (see the table above), and changes to upstream files are small, so merges should mostly be clean. After a merge, check:
+
+- `apps/frontend/src/app/colors.scss` and `tailwind.config.cjs` for new colour variables, and new components for hard-coded upstream colours (`#612BD3`, `#FC69FF`, `#D82D7E`); use the theme tokens instead.
+- New social providers: add their identifiers to `HIDDEN_PROVIDERS` unless the network wants them.
+- `schema.prisma` changes, which the next backend deploy applies with `prisma db push`.
+
+Do not edit existing Temporal workflows (`apps/orchestrator`): running workflows break. Add a new versioned workflow instead (see `CLAUDE.md`).
+
+### Licence
+
+AGPL-3.0, like Postiz. Everyone who uses the hosted app can get its source: the sign-in pages and the app menu link to this repository.
+
+---
+
 <p align="center">
   <a href="https://postiz.com/" target="_blank">
   <picture>
