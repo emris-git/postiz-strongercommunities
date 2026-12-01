@@ -20,6 +20,58 @@ body * {
   outline: none !important;
 }
 
+// Stronger Communities theme (tokens in colors.scss, fonts in src/fonts).
+// Keyboard focus stays visible (WCAG 2.4.7): the rule above only hides the
+// outline browsers draw on mouse clicks.
+body *:focus-visible {
+  outline: 3px solid var(--new-focus-ring) !important;
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading), sans-serif;
+}
+
+// Primary actions are pills that lift a little on hover, and are at least
+// 44px tall so they are easy to hit on a phone.
+button.bg-forth,
+button.bg-btnPrimary,
+a.bg-btnPrimary {
+  border-radius: var(--radius-pill) !important;
+  min-height: 44px;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+button.bg-forth:hover:not(:disabled),
+button.bg-btnPrimary:hover:not(:disabled),
+a.bg-btnPrimary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -6px rgba(79, 16, 66, 0.45);
+}
+
+// People who ask their system for less motion get none.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  button.bg-forth:hover,
+  button.bg-btnPrimary:hover,
+  a.bg-btnPrimary:hover {
+    transform: none;
+  }
+}
+
 .box {
   position: relative;
 }

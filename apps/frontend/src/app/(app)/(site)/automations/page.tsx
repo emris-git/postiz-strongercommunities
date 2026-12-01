@@ -1,11 +1,11 @@
 export const dynamic = 'force-dynamic';
 import { Metadata } from 'next';
 import { Automations } from '@gitroom/frontend/components/automations/automations';
-import { isGeneralServerSide } from '@gitroom/helpers/utils/is.general.server.side';
 import { automationsEnabled } from '@gitroom/helpers/utils/automations.enabled';
 import { redirect } from 'next/navigation';
+import { brand } from '@gitroom/helpers/branding/branding';
 export const metadata: Metadata = {
-  title: `${isGeneralServerSide() ? 'Postiz' : 'Gitroom'} Automations`,
+  title: `${brand.name} Automations`,
   description: '',
 };
 export default async function Index() {

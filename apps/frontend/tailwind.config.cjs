@@ -119,6 +119,17 @@ module.exports = {
         youtubeButton: 'var(--youtube-button)',
         youtubeBgAction: 'var(--youtube-action-color)',
         youtubeSvg: 'var(--youtube-svg-border)',
+        // Stronger Communities header bar and focus ring (src/app/colors.scss)
+        headerBg: 'var(--new-header-bg)',
+        headerText: 'var(--new-header-text)',
+        headerTextMuted: 'var(--new-header-text-muted)',
+        focusRing: 'var(--new-focus-ring)',
+        accent: 'var(--new-accent)',
+        tableTextOnFocused: 'var(--new-table-text-on-focused)',
+      },
+      borderRadius: {
+        card: 'var(--radius-card)',
+        pill: 'var(--radius-pill)',
       },
       gridTemplateColumns: {
         13: 'repeat(13, minmax(0, 1fr));',
@@ -129,6 +140,9 @@ module.exports = {
       },
       fontFamily: {
         sans: ['Helvetica Neue'],
+        // CSS variables set by src/fonts/brand.fonts.ts
+        heading: ['var(--font-heading)', 'Montserrat', 'sans-serif'],
+        body: ['var(--font-body)', 'Work Sans', 'sans-serif'],
       },
       animation: {
         fade: 'fadeOut 0.5s ease-in-out',

@@ -1,12 +1,12 @@
 import { MediaLayoutComponent } from '@gitroom/frontend/components/new-layout/layout.media.component';
 import { Metadata } from 'next';
-import { isGeneralServerSide } from '@gitroom/helpers/utils/is.general.server.side';
+import { brand } from '@gitroom/helpers/branding/branding';
 
 export const metadata: Metadata = {
-  title: `${isGeneralServerSide() ? 'Postiz' : 'Gitroom'} Media`,
+  title: `${brand.name} Media`,
   description: '',
 };
 
 export default async function Page() {
-  return <MediaLayoutComponent />
+  return <MediaLayoutComponent />;
 }
