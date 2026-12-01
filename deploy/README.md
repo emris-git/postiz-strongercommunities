@@ -60,6 +60,13 @@ Variables for every service are listed, with comments, in
    - `orchestrator` → `/deploy/railway/orchestrator.railway.toml`
    - `temporal` → `/deploy/railway/temporal.railway.toml`
 
+   Railway no longer accepts a config file path on newly created services (Config as
+   Code is deprecated there). If the field is missing or refused, copy the settings from
+   each toml into the service settings by hand (Dockerfile path, watch patterns,
+   pre-deploy command, start command, health check path and timeout, restart policy).
+   The production deployment was set up this way, so later edits to the toml files do
+   not change it; change the service settings instead.
+
    Leave the Root Directory empty (the Dockerfiles build from the repository root).
 
 3. Variables: Project Settings > Shared Variables gets section 1 of
@@ -83,7 +90,26 @@ What happens on each deploy:
   `/health/status`, which only returns 200 once it can talk to Temporal.
 - **Temporal**: `auto-setup` creates/updates its two databases on the shared Postgres
   and registers the `default` namespace (24h retention). The backend adds the
-  `organizationId`/`postId` search attributes at start.
+  `organizationId`/`postId` search attributes at start. This only works because the
+  Dockerfile sets `SKIP_ADD_CUSTOM_SEARCH_ATTRIBUTES=true`; see "Temporal search
+  attributes" below. SQL visibility needs that one extra step, it is not fully
+  zero-config.
+
+### Temporal search attributes
+
+Postgres visibility allows at most 3 `Text` search attributes per namespace.
+`temporalio/auto-setup` creates two (`CustomStringField`, `CustomTextField`), and the
+backend needs two more (`organizationId`, `postId`), so the backend fails at start with
+`cannot have more than 3 search attribute of type Text`. New servers are fine: the
+Dockerfile skips the pre-created ones. On a server that already ran without that
+setting, remove them once (Railway CLI, from the repository's linked project), then
+redeploy `temporal` and `backend`:
+
+```bash
+railway ssh --service temporal -- sh -c 'for a in CustomStringField CustomTextField; do temporal operator search-attribute remove --name $a --address $(hostname -i | cut -d" " -f1):7233 --namespace default --yes; done'
+```
+
+Nothing uses those two attributes in Postiz.
 
 Temporal UI is optional and has no login. If you need it, add a service from the image
 `temporalio/ui:2.34.0` with `TEMPORAL_ADDRESS=${{temporal.RAILWAY_PRIVATE_DOMAIN}}:7233`,
@@ -131,6 +157,9 @@ a failing upload only logs a warning (`errorHandler` in `apps/frontend/next.conf
   not on the same parent domain, or one has a trailing slash.
 - **Uploads fail in the browser**: R2 CORS is missing the app origin, `PUT`, or the
   `ETag` expose header.
+- **Backend crashes with `cannot have more than 3 search attribute of type Text`**:
+  the two default Text attributes still exist in Temporal. See "Temporal search
+  attributes" above.
 - **Orchestrator health check fails**: `temporal` is not up yet, or
   `TEMPORAL_ADDRESS` does not use `temporal.railway.internal:7233`.
 - **Redis `ENOTFOUND`/timeouts**: `REDIS_URL` is missing `?family=0`.
