@@ -1,0 +1,16 @@
+# Temporal dynamic config for the Railway "temporal" service.
+# Copied into the image by deploy/railway/temporal/Dockerfile.
+# Same values as dynamicconfig/development-sql.yaml (used by docker-compose).
+
+# Postiz workflow ids are longer than Temporal's default limit.
+limit.maxIDLength:
+  - value: 255
+    constraints: {}
+
+# The backend registers the organizationId/postId search attributes at start
+# (libraries/nestjs-libraries/src/temporal/temporal.register.ts) and uses them
+# right away. Refreshing the cache on read makes them usable immediately.
+# It costs an extra read per visibility query, which is fine at this traffic.
+system.forceSearchAttributesCacheRefreshOnRead:
+  - value: true
+    constraints: {}
