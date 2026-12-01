@@ -120,12 +120,15 @@ export function RegisterAfter({
     },
   });
   const fetchData = useFetch();
+  const searchParams = useSearchParams();
   const onSubmit: SubmitHandler<Inputs> = async (data) => {
     setLoading(true);
     await fetchData('/auth/register', {
       method: 'POST',
       body: JSON.stringify({
         ...data,
+        // one-time sign-up link (/auth?invite=...), see RegistrationInvitesService
+        invite: searchParams?.get('invite') || undefined,
         datafast_visitor_id,
         attribution: getAttribution(),
       }),

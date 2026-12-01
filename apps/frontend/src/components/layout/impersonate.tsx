@@ -1081,6 +1081,22 @@ const ViewErrors = () => {
   );
 };
 
+// Opens /admin/invites, where super admins manage one-time sign-up links
+const ViewInvites = () => {
+  const t = useT();
+  const handleClick = useCallback(() => {
+    window.location.href = '/admin/invites';
+  }, []);
+  return (
+    <div
+      className="px-[10px] rounded-[4px] bg-[#374910] text-white cursor-pointer whitespace-nowrap"
+      onClick={handleClick}
+    >
+      {t('view_invites', 'Invites')}
+    </div>
+  );
+};
+
 const ViewStats = () => {
   const t = useT();
   const handleClick = useCallback(() => {
@@ -1384,6 +1400,7 @@ export const Impersonate = () => {
                 <AddAnnouncement />
                 <ViewErrors />
                 <ViewStats />
+                <ViewInvites />
               </div>
             )}
           </div>

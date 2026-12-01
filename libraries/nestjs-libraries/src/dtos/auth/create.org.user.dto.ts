@@ -1,6 +1,7 @@
 import {
   IsDefined,
   IsEmail,
+  IsOptional,
   IsString,
   MaxLength,
   MinLength,
@@ -37,6 +38,13 @@ export class CreateOrgUserDto {
   company: string;
 
   datafast_visitor_id: string;
+
+  // Token of a one-time sign-up link (/auth?invite=...), lets a person
+  // register while DISABLE_REGISTRATION=true (RegistrationInvitesService)
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  invite?: string;
 
   // Click ids of attribution tools (LeadJourney, ...) by the URL parameter
   // the app kept them from, checked by AttributionService

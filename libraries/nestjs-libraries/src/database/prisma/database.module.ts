@@ -52,6 +52,8 @@ import { OAuthRepository } from '@gitroom/nestjs-libraries/database/prisma/oauth
 import { OAuthService } from '@gitroom/nestjs-libraries/database/prisma/oauth/oauth.service';
 import { AnnouncementsRepository } from '@gitroom/nestjs-libraries/database/prisma/announcements/announcements.repository';
 import { AnnouncementsService } from '@gitroom/nestjs-libraries/database/prisma/announcements/announcements.service';
+import { RegistrationInvitesRepository } from '@gitroom/nestjs-libraries/database/prisma/registration-invites/registration.invites.repository';
+import { RegistrationInvitesService } from '@gitroom/nestjs-libraries/database/prisma/registration-invites/registration.invites.service';
 import { ErrorsRepository } from '@gitroom/nestjs-libraries/database/prisma/errors/errors.repository';
 import { ErrorsService } from '@gitroom/nestjs-libraries/database/prisma/errors/errors.service';
 import { AdminStatsRepository } from '@gitroom/nestjs-libraries/database/prisma/admin-stats/admin-stats.repository';
@@ -117,6 +119,8 @@ import { AdminStatsService } from '@gitroom/nestjs-libraries/database/prisma/adm
     VideoManager,
     AnnouncementsRepository,
     AnnouncementsService,
+    RegistrationInvitesRepository,
+    RegistrationInvitesService,
     ErrorsRepository,
     ErrorsService,
     AdminStatsRepository,

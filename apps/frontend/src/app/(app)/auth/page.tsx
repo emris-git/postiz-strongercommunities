@@ -11,19 +11,31 @@ export const metadata: Metadata = {
   description: '',
 };
 export default async function Auth(params: {
-  searchParams: Promise<{ provider: string }>;
+  searchParams: Promise<{ provider: string; invite?: string }>;
 }) {
   const t = await getT();
   if (process.env.DISABLE_REGISTRATION === 'true') {
+    // a one-time invite link (/auth?invite=...) opens registration
+    const invite = (await params?.searchParams)?.invite;
     const canRegister = (
-      await (await internalFetch('/auth/can-register')).json()
+      await (
+        await internalFetch(
+          '/auth/can-register' +
+            (invite ? `?invite=${encodeURIComponent(invite)}` : '')
+        )
+      ).json()
     ).register;
     if (!canRegister && !(await params?.searchParams)?.provider) {
       return (
         <>
           <LoginWithOidc />
           <div className="text-center">
-            {t('registration_is_disabled', 'Registration is disabled')}
+            {invite
+              ? t(
+                  'invite_link_not_valid',
+                  'This invite link was already used, revoked or has expired. Ask the person who sent it for a new one.'
+                )
+              : t('registration_is_disabled', 'Registration is disabled')}
             <br />
             <Link className="underline hover:font-bold" href="/auth/login">
               {t('login_instead', 'Login instead')}
