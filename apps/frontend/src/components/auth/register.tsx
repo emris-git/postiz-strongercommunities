@@ -120,12 +120,17 @@ export function RegisterAfter({
     },
   });
   const fetchData = useFetch();
+  const searchParams = useSearchParams();
+  // An invite only works for email sign-up, so the social buttons are hidden
+  const hideProviders = isAfterProvider || !!searchParams?.get('invite');
   const onSubmit: SubmitHandler<Inputs> = async (data) => {
     setLoading(true);
     await fetchData('/auth/register', {
       method: 'POST',
       body: JSON.stringify({
         ...data,
+        // one-time sign-up link (/auth?invite=...), see RegistrationInvitesService
+        invite: searchParams?.get('invite') || undefined,
         datafast_visitor_id,
         attribution: getAttribution(),
       }),
@@ -165,11 +170,13 @@ export function RegisterAfter({
               {t('sign_up', 'Sign Up')}
             </h1>
           </div>
-          <div className="text-[14px] mt-[32px] mb-[12px]">
-            {t('continue_with', 'Continue With')}
-          </div>
+          {!hideProviders && (
+            <div className="text-[14px] mt-[32px] mb-[12px]">
+              {t('continue_with', 'Continue With')}
+            </div>
+          )}
           <div className="flex flex-col text-[14px]">
-            {!isAfterProvider &&
+            {!hideProviders &&
               (!isGeneral ? (
                 <GithubProvider />
               ) : (
@@ -184,7 +191,7 @@ export function RegisterAfter({
                   {billingEnabled && <WalletProvider />}
                 </div>
               ))}
-            {!isAfterProvider && (
+            {!hideProviders && (
               <div className="h-[20px] mb-[24px] mt-[24px] relative">
                 <div className="absolute w-full h-[1px] bg-fifth top-[50%] -translate-y-[50%]" />
                 <div

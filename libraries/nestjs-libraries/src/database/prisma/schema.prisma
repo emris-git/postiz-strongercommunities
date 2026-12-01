@@ -120,6 +120,8 @@ model User {
   sendFailureEmails     Boolean              @default(true)
   sendStreakEmails      Boolean              @default(true)
   oauthAuthorizations   OAuthAuthorization[]
+  signupInvitesCreated  RegistrationInvite[] @relation("registrationInviteCreatedBy")
+  signupInvitesUsed     RegistrationInvite[] @relation("registrationInviteUsedBy")
 
   @@unique([email, providerName])
   @@index([providerId, providerName])
@@ -1927,6 +1929,29 @@ enum AnnouncementColor {
   INFO
   WARNING
   ERROR
+}
+
+// One-time sign-up links created by super admins in /admin/invites
+// (RegistrationInvitesService). A valid, unused invite lets one person register
+// while DISABLE_REGISTRATION=true; they get their own organization. Only the
+// SHA-256 hash of the token is stored, the link is shown once when created.
+model RegistrationInvite {
+  id          String    @id @default(uuid())
+  tokenHash   String    @unique
+  note        String?
+  createdById String
+  createdBy   User      @relation("registrationInviteCreatedBy", fields: [createdById], references: [id])
+  usedById    String?
+  usedBy      User?     @relation("registrationInviteUsedBy", fields: [usedById], references: [id])
+  expiresAt   DateTime
+  usedAt      DateTime?
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([createdAt])
+  @@index([createdById])
+  @@index([usedById])
 }
 
 model Announcement {

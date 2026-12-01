@@ -39,10 +39,15 @@ export class AuthController {
     private _attributionService: AttributionService
   ) {}
 
+  // invite: token of a one-time sign-up link (/auth?invite=...), the sign-up
+  // page asks whether it still opens registration
   @Get('/can-register')
-  async canRegister() {
+  async canRegister(@Query('invite') invite?: string) {
     return {
-      register: await this._authService.canRegister(Provider.LOCAL as string),
+      register: await this._authService.canRegister(
+        Provider.LOCAL as string,
+        invite
+      ),
     };
   }
 

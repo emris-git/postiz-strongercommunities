@@ -11,6 +11,7 @@ import { ForgotReturnPasswordDto } from '@gitroom/nestjs-libraries/dtos/auth/for
 import { EmailService } from '@gitroom/nestjs-libraries/services/email.service';
 import { NewsletterService } from '@gitroom/nestjs-libraries/newsletter/newsletter.service';
 import { AttributionService } from '@gitroom/nestjs-libraries/services/attribution/attribution.service';
+import { RegistrationInvitesService } from '@gitroom/nestjs-libraries/database/prisma/registration-invites/registration.invites.service';
 
 @Injectable()
 export class AuthService {
@@ -19,12 +20,22 @@ export class AuthService {
     private _organizationService: OrganizationService,
     private _emailService: EmailService,
     private _providerManager: AuthProviderManager,
-    private _attributionService: AttributionService
+    private _attributionService: AttributionService,
+    private _registrationInvitesService: RegistrationInvitesService
   ) {}
-  async canRegister(provider: string) {
+  // invite: token of a one-time sign-up link, lets an email sign-up through
+  // while DISABLE_REGISTRATION=true (checked only, not used up here)
+  async canRegister(provider: string, invite?: string) {
     if (
       process.env.DISABLE_REGISTRATION !== 'true' ||
       provider === Provider.GENERIC
+    ) {
+      return true;
+    }
+
+    if (
+      provider === Provider.LOCAL &&
+      (await this._registrationInvitesService.isUsable(invite))
     ) {
       return true;
     }
@@ -52,15 +63,44 @@ export class AuthService {
           throw new Error('Email already exists');
         }
 
+        // When registration is closed, a one-time invite can open it for
+        // this sign-up: it is used up before the account is created so the
+        // same link can't create two accounts, and given back if that fails.
+        let claimedInvite: string | undefined;
         if (!(await this.canRegister(provider))) {
-          throw new Error('Registration is disabled');
+          if (
+            !(await this._registrationInvitesService.claimInvite(body.invite))
+          ) {
+            throw new Error('Registration is disabled');
+          }
+          claimedInvite = body.invite;
         }
 
-        const create = await this._organizationService.createOrgAndUser(
-          body,
-          ip,
-          userAgent
-        );
+        let create: Awaited<
+          ReturnType<OrganizationService['createOrgAndUser']>
+        >;
+        try {
+          create = await this._organizationService.createOrgAndUser(
+            body,
+            ip,
+            userAgent
+          );
+        } catch (err) {
+          if (claimedInvite) {
+            // never hide the sign-up error behind a failed release
+            await this._registrationInvitesService
+              .releaseInvite(claimedInvite)
+              .catch(() => {});
+          }
+          throw err;
+        }
+
+        // the account exists at this point, so a failure here is only logged
+        if (claimedInvite) {
+          this._registrationInvitesService
+            .setInviteUser(claimedInvite, create.users[0].user.id)
+            .catch((err) => console.log('Could not record invite user', err));
+        }
 
         this._attributionService
           .lead(create.users[0].user, body.attribution)
