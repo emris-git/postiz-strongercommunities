@@ -19,6 +19,7 @@ export const UserContext = createContext<
       allowTrial: boolean;
       isTrailing: boolean;
       streakSince: string | null;
+      aiEnabled?: boolean;
     })
 >(undefined);
 export const ContextWrapper: FC<{
@@ -28,13 +29,18 @@ export const ContextWrapper: FC<{
     role: 'USER' | 'ADMIN' | 'SUPERADMIN';
     publicApi: string;
     totalChannels: number;
+    aiEnabled?: boolean;
   };
   children: ReactNode;
 }> = ({ user, children }) => {
   const values = user
     ? {
         ...user,
-        tier: pricing[user.tier],
+        // without an OpenAI key on the backend the plan's AI features are off
+        tier:
+          user.aiEnabled === false
+            ? { ...pricing[user.tier], ai: false }
+            : pricing[user.tier],
       }
     : ({} as any);
   return <UserContext.Provider value={values}>{children}</UserContext.Provider>;

@@ -114,6 +114,8 @@ export class UsersController {
         : organization?.isTrailing,
       allowTrial: organization?.allowTrial,
       streakSince: organization?.streakSince || null,
+      // false when no OpenAI key is set: the app hides its AI features
+      aiEnabled: !!process.env.OPENAI_API_KEY,
       publicApi:
         // @ts-ignore
         organization?.users[0]?.role === 'SUPERADMIN' ||
