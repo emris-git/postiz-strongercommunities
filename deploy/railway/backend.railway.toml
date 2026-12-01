@@ -1,0 +1,29 @@
+# Railway config-as-code for the "backend" service (apps/backend, NestJS API).
+# Set the service's "Config file path" to /deploy/railway/backend.railway.toml.
+# Builds deploy/railway/Dockerfile and pushes the Prisma schema before each deploy.
+# Variables: deploy/railway.env.example. Docs: deploy/README.md.
+
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "deploy/railway/Dockerfile"
+# Only rebuild when code the backend uses changes.
+watchPatterns = [
+  "apps/backend/**",
+  "libraries/**",
+  "package.json",
+  "pnpm-lock.yaml",
+  "deploy/railway/Dockerfile",
+  "deploy/railway/backend.railway.toml",
+]
+
+[deploy]
+# Runs in its own container before the new version goes live. `prisma db push`
+# applies schema changes and refuses (fails the deploy) if a change would lose
+# data, which keeps the old version running.
+preDeployCommand = ["pnpm run prisma-db-push"]
+startCommand = "pnpm run start:prod:backend"
+# apps/backend/src/api/routes/root.controller.ts answers "App is running!".
+healthcheckPath = "/"
+healthcheckTimeout = 300
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10
