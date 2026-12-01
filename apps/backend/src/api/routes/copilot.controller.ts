@@ -52,6 +52,8 @@ export class CopilotController {
       process.env.OPENAI_API_KEY === ''
     ) {
       Logger.warn('OpenAI API key not set, chat functionality will not work');
+      // answer right away instead of leaving the request open
+      res.status(503).send('AI is not configured');
       return;
     }
 
@@ -79,6 +81,8 @@ export class CopilotController {
       process.env.OPENAI_API_KEY === ''
     ) {
       Logger.warn('OpenAI API key not set, chat functionality will not work');
+      // answer right away instead of leaving the request open
+      res.status(503).send('AI is not configured');
       return;
     }
     const mastra = await this._mastraService.mastra();

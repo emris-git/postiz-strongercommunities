@@ -19,6 +19,7 @@ interface MenuItemInterface {
 export const useMenuItem = () => {
   const { isGeneral, automations } = useVariables();
   const t = useT();
+  const user = useUser();
 
   const firstMenu = [
     {
@@ -44,6 +45,8 @@ export const useMenuItem = () => {
     },
     {
       name: 'Agent',
+      // the agent needs an OpenAI key on the backend
+      hide: user?.aiEnabled === false,
       icon: (
         <svg
           xmlns="http://www.w3.org/2000/svg"
