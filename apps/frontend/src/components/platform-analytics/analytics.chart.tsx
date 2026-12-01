@@ -9,6 +9,7 @@ import {
   AnalyticsMetric,
   formatMetric,
 } from '@gitroom/frontend/components/platform-analytics/analytics.metric';
+import { brand } from '@gitroom/helpers/branding/branding';
 
 // The one large chart of the analytics page: the selected metric day by day,
 // with its axes, its average and its peak
@@ -17,7 +18,7 @@ export const AnalyticsChart: FC<{
   className?: string;
 }> = ({ metric, className }) => {
   const t = useT();
-  const [mode] = useCookie('mode', 'dark');
+  const [mode] = useCookie('mode', brand.defaultMode);
   const ref = useRef<HTMLCanvasElement>(null);
 
   const points = useMemo(
@@ -63,7 +64,7 @@ export const AnalyticsChart: FC<{
           {
             label: metric.label,
             data: points.map((point) => point.value),
-            borderColor: '#612bd3',
+            borderColor: '#b24e97',
             borderWidth: 2,
             // the fill fades over the chart area, known once the chart is laid out
             backgroundColor(context) {
@@ -85,7 +86,7 @@ export const AnalyticsChart: FC<{
             tension: 0.3,
             pointRadius: 0,
             pointHoverRadius: 4,
-            pointHoverBackgroundColor: '#612bd3',
+            pointHoverBackgroundColor: '#b24e97',
             pointHoverBorderColor: dark ? '#1e1d1d' : '#ffffff',
             pointHoverBorderWidth: 2,
           },

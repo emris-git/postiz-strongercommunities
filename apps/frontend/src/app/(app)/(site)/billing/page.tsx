@@ -1,9 +1,9 @@
 export const dynamic = 'force-dynamic';
 import { BillingComponent } from '@gitroom/frontend/components/billing/billing.component';
 import { Metadata } from 'next';
-import { isGeneralServerSide } from '@gitroom/helpers/utils/is.general.server.side';
+import { brand } from '@gitroom/helpers/branding/branding';
 export const metadata: Metadata = {
-  title: `${isGeneralServerSide() ? 'Postiz' : 'Gitroom'} Billing`,
+  title: `${brand.name} Billing`,
   description: '',
 };
 export default async function Page() {

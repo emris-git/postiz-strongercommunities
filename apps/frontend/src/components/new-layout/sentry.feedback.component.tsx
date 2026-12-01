@@ -34,7 +34,7 @@ export const AttachToFeedbackIcon: FC = () => {
       ref={buttonRef}
       type="button"
       aria-label="Feedback"
-      className="hover:text-newTextColor"
+      className="hover:text-headerText"
     >
       <svg
         width="24"

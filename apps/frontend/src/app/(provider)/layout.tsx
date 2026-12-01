@@ -6,7 +6,8 @@ import 'react-tooltip/dist/react-tooltip.css';
 import '@copilotkit/react-ui/styles.css';
 import LayoutContext from '@gitroom/frontend/components/layout/layout.context';
 import { ReactNode } from 'react';
-import { jakartaSans } from '@gitroom/frontend/fonts/plus-jakarta-sans/plus.jakarta.sans.font';
+import { workSans } from '@gitroom/frontend/fonts/work-sans/work.sans.font';
+import { montserrat } from '@gitroom/frontend/fonts/montserrat/montserrat.font';
 import clsx from 'clsx';
 import { VariableContextComponent } from '@gitroom/react/helpers/variable.context';
 import UtmSaver from '@gitroom/helpers/utils/utm.saver';
@@ -18,7 +19,12 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         <link rel="icon" href="/favicon.ico" sizes="any" />
       </head>
       <body
-        className={clsx(jakartaSans.className, 'dark text-primary !bg-primary')}
+        className={clsx(
+          workSans.className,
+          workSans.variable,
+          montserrat.variable,
+          'dark text-primary !bg-primary'
+        )}
       >
         <VariableContextComponent
           language="en"

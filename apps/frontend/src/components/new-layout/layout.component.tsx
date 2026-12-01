@@ -2,7 +2,8 @@
 
 import React, { ReactNode, useCallback, useEffect, useState } from 'react';
 import { Logo } from '@gitroom/frontend/components/new-layout/logo';
-import { jakartaSans } from '@gitroom/frontend/fonts/plus-jakarta-sans/plus.jakarta.sans.font';
+import { BuiltOnPostiz } from '@gitroom/frontend/components/layout/built.on.postiz';
+import { workSans } from '@gitroom/frontend/fonts/work-sans/work.sans.font';
 const ModeComponent = dynamic(
   () => import('@gitroom/frontend/components/layout/mode.component'),
   {
@@ -101,7 +102,7 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
             <div
               className={clsx(
                 'flex flex-col min-h-screen min-w-screen text-newTextColor p-[12px] mobile:p-[8px] mobile:pb-[80px]',
-                jakartaSans.className
+                workSans.className
               )}
             >
               <div>{user?.admin ? <Impersonate /> : <div />}</div>
@@ -120,7 +121,7 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                     )}
                     <div
                       className={clsx(
-                        'flex flex-col bg-newBgColorInner w-[80px] rounded-[12px] mobile:fixed mobile:top-0 mobile:bottom-0 mobile:start-0 mobile:z-[491] mobile:rounded-none mobile:overflow-y-auto mobile:overflow-x-hidden',
+                        'flex flex-col bg-newBgColorInner w-[80px] rounded-card mobile:fixed mobile:top-0 mobile:bottom-0 mobile:start-0 mobile:z-[491] mobile:rounded-none mobile:overflow-y-auto mobile:overflow-x-hidden',
                         !menuOpen && 'mobile:hidden'
                       )}
                       onClick={() => setMenuOpen(false)}
@@ -137,14 +138,15 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                             <Logo />
                           </div>
                           <TopMenu />
+                          <BuiltOnPostiz compact />
                         </div>
                       </div>
                     </div>
-                    <div className="flex-1 min-w-0 bg-newBgLineColor rounded-[12px] overflow-hidden flex flex-col gap-[1px] blurMe">
+                    <div className="flex-1 min-w-0 bg-newBgLineColor rounded-card overflow-hidden flex flex-col gap-[1px] blurMe">
                       {/* relative: the notifications popup spans this bar on phones */}
-                      <div className="relative flex bg-newBgColorInner h-[80px] mobile:h-[64px] px-[20px] mobile:px-[12px] gap-[12px] items-center">
+                      <div className="relative flex bg-headerBg backdrop-blur-md text-headerText [--new-focus-ring:var(--new-header-focus-ring)] h-[80px] mobile:h-[64px] px-[20px] mobile:px-[12px] gap-[12px] items-center">
                         <button
-                          className="hidden mobile:flex items-center justify-center w-[36px] h-[36px] -ms-[6px] rounded-[8px] text-textItemBlur hover:text-newTextColor hover:bg-boxFocused"
+                          className="hidden mobile:flex items-center justify-center w-[44px] h-[44px] -ms-[6px] rounded-pill text-headerTextMuted hover:text-headerText hover:bg-white/10"
                           onClick={() => setMenuOpen(true)}
                           aria-label="Open menu"
                         >
@@ -163,22 +165,22 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                             />
                           </svg>
                         </button>
-                        <div className="text-[24px] mobile:text-[20px] font-[600] flex flex-1 min-w-0">
+                        <div className="font-heading text-[24px] mobile:text-[20px] font-[700] flex flex-1 min-w-0">
                           <Title />
                         </div>
-                        <div className="flex gap-[20px] mobile:gap-[14px] mobile:items-center text-textItemBlur">
+                        <div className="flex gap-[20px] mobile:gap-[14px] mobile:items-center text-headerTextMuted">
                           <StreakComponent />
-                          <div className="w-[1px] h-[20px] bg-blockSeparator mobile:hidden" />
+                          <div className="w-[1px] h-[20px] bg-white/25 mobile:hidden" />
                           <OrganizationSelector />
-                          <div className="hover:text-newTextColor">
+                          <div className="hover:text-headerText">
                             <ModeComponent />
                           </div>
-                          <div className="w-[1px] h-[20px] bg-blockSeparator mobile:hidden" />
+                          <div className="w-[1px] h-[20px] bg-white/25 mobile:hidden" />
                           <LanguageComponent />
                           <div className="contents mobile:hidden">
                             <ChromeExtensionComponent />
                           </div>
-                          <div className="w-[1px] h-[20px] bg-blockSeparator mobile:hidden" />
+                          <div className="w-[1px] h-[20px] bg-white/25 mobile:hidden" />
                           <div className="contents mobile:hidden">
                             <AttachToFeedbackIcon />
                           </div>
